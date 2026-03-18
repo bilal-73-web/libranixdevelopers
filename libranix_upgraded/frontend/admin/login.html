@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — Libranix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Cabinet+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050508;--bg2:#080b12;--surface:#0f1623;
+  --border:rgba(56,189,248,.12);--border-hover:rgba(56,189,248,.35);
+  --blue:#38bdf8;--text:#e8eef8;--text2:#9badc4;--text3:#5c7a9b;
+  --green:#10b981;--red:#f87171;
+  --font-display:'Syne',sans-serif;--font-body:'Cabinet Grotesk',sans-serif;
+  --radius:14px;--shadow:0 24px 80px rgba(0,0,0,.6);
+}
+html{-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden}
+
+/* Canvas bg */
+canvas{position:fixed;inset:0;pointer-events:none;z-index:0}
+
+/* Orbs */
+.orb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(80px)}
+.orb1{width:500px;height:500px;top:-20%;right:-10%;
+  background:radial-gradient(circle,rgba(56,189,248,.1),transparent 70%)}
+.orb2{width:400px;height:400px;bottom:-10%;left:-15%;
+  background:radial-gradient(circle,rgba(129,140,248,.08),transparent 70%)}
+
+.wrap{position:relative;z-index:1;width:100%;max-width:420px;padding:20px}
+
+/* Logo */
+.logo{text-align:center;margin-bottom:28px}
+.logo-text{font-family:var(--font-display);font-size:1.9rem;font-weight:800;
+  color:#fff;letter-spacing:-.04em}
+.logo-dot{color:var(--blue)}
+.logo-sub{font-size:.72rem;color:var(--text3);margin-top:5px;
+  text-transform:uppercase;letter-spacing:.14em}
+
+/* Card */
+.card{background:var(--surface);border:1px solid var(--border);
+  border-radius:22px;padding:36px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:.5}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;
+  border:1px solid var(--border);border-radius:100px;
+  font-size:.7rem;font-weight:700;color:var(--blue);
+  background:rgba(56,189,248,.04);margin-bottom:24px;letter-spacing:.05em}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 5px var(--green)}50%{box-shadow:0 0 14px var(--green)}}
+
+/* Form */
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:.77rem;font-weight:600;
+  color:var(--text2);margin-bottom:7px;letter-spacing:.02em}
+.form-group input{
+  width:100%;padding:13px 16px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;color:#fff;font-size:.9rem;
+  font-family:var(--font-body);outline:none;
+  transition:border-color .2s,box-shadow .2s}
+.form-group input:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(56,189,248,.12)}
+.form-group input::placeholder{color:var(--text3)}
+
+/* Error / success */
+.alert{display:none;font-size:.82rem;text-align:center;
+  padding:11px 16px;border-radius:10px;margin-bottom:16px;font-weight:600}
+.alert.err{display:block;color:var(--red);background:rgba(248,113,113,.08);
+  border:1px solid rgba(248,113,113,.2)}
+.alert.ok {display:block;color:var(--green);background:rgba(34,211,162,.08);
+  border:1px solid rgba(34,211,162,.2)}
+
+/* Submit btn */
+.btn{width:100%;padding:14px;background:var(--blue);color:#000;border:none;
+  border-radius:12px;font-size:.9rem;font-weight:800;cursor:pointer;
+  font-family:var(--font-display);
+  transition:all .3s;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn:hover{background:#fff;transform:translateY(-1px);
+  box-shadow:0 12px 40px rgba(56,189,248,.35)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* Security note */
+.note{text-align:center;margin-top:18px;font-size:.73rem;
+  color:var(--text3);padding:10px 16px;
+  border:1px solid var(--border);border-radius:8px;
+  background:rgba(56,189,248,.02)}
+.note .lock{color:var(--text2)}
+
+/* Back link */
+.back{text-align:center;margin-top:18px}
+.back a{font-size:.8rem;color:var(--text3);text-decoration:none;
+  transition:color .2s}
+.back a:hover{color:var(--blue)}
+
+/* Loading state */
+.btn .spinner{
+  width:16px;height:16px;border:2px solid rgba(0,0,0,.3);
+  border-top-color:#000;border-radius:50%;
+  animation:spin .6s linear infinite;display:none}
+.btn.loading .btn-text{display:none}
+.btn.loading .spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Responsive */
+@media(max-width:460px){
+  .wrap{padding:16px}
+  .card{padding:24px 20px}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="wrap">
+  <div class="logo">
+    <div class="logo-text">Libranix<span class="logo-dot">.</span></div>
+    <div class="logo-sub">Admin Panel</div>
+  </div>
+
+  <div class="card">
+    <div style="text-align:center;margin-bottom:22px">
+      <span class="badge"><span class="bdot"></span>Secure Access Only</span>
+    </div>
+
+    <div id="err-msg" class="alert err" style="display:none"></div>
+    <div id="ok-msg"  class="alert ok"  style="display:none"></div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="admin@libranix.com"
+             autocomplete="email" autofocus>
+    </div>
+    <div class="form-group">
+      <label for="pass">Password</label>
+      <input type="password" id="pass" placeholder="••••••••"
+             autocomplete="current-password">
+    </div>
+
+    <button class="btn" id="login-btn" onclick="doLogin()">
+      <span class="btn-text">Sign In to Admin Panel</span>
+      <div class="spinner"></div>
+    </button>
+
+    <div class="note">
+      <span class="lock">🔒</span>
+      This admin panel is private. Credentials are verified server-side.
+    </div>
+  </div>
+
+  <div class="back"><a href="/index.html">← Back to website</a></div>
+</div>
+
+<script>
+/* ── Check if already authenticated ── */
+(async function() {
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'include' });
+    if (res.ok) window.location.href = 'dashboard.html';
+  } catch {}
+})();
+
+async function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const pass  = document.getElementById('pass').value;
+  const btn   = document.getElementById('login-btn');
+  const errEl = document.getElementById('err-msg');
+  const okEl  = document.getElementById('ok-msg');
+
+  errEl.style.display = 'none';
+  okEl.style.display  = 'none';
+
+  if (!email || !pass) {
+    showErr('Please enter your email and password.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.classList.add('loading');
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass })
+    });
+    const data = await res.json();
+
+    if (res.ok && data.ok) {
+      okEl.textContent   = '✓ Authenticated! Redirecting…';
+      okEl.style.display = 'block';
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+    } else {
+      showErr(data.error || 'Invalid credentials.');
+    }
+  } catch {
+    showErr('Server error. Please try again.');
+  }
+
+  btn.disabled = false;
+  btn.classList.remove('loading');
+}
+
+function showErr(msg) {
+  const el = document.getElementById('err-msg');
+  el.textContent   = msg;
+  el.style.display = 'block';
+  /* Shake animation */
+  const card = document.querySelector('.card');
+  card.style.animation = 'shake 0.4s ease';
+  setTimeout(() => { card.style.animation = ''; }, 400);
+}
+
+/* Enter key */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+/* Shake keyframe */
+const s = document.createElement('style');
+s.textContent = `@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}`;
+document.head.appendChild(s);
+
+/* Particle canvas */
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+let pts = [];
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); init(); }, { passive: true });
+
+function init() {
+  pts = [];
+  const n = Math.floor(canvas.width * canvas.height / 8000);
+  for (let i = 0; i < n; i++) pts.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - .5) * .25,
+    vy: (Math.random() - .5) * .25,
+    r:  Math.random() * 1.4 + .4,
+    a:  Math.random() * .4 + .1,
+    c:  Math.random() > .5 ? '56,189,248' : '129,140,248'
+  });
+}
+init();
+
+(function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  pts.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > canvas.width)  p.vx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${p.c},${p.a})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
